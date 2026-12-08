@@ -1,0 +1,16 @@
+global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+
+scrape_configs:
+  - job_name: interprep-vault
+    metrics_path: /metrics
+    static_configs:
+      - targets: ["app:8000"]
+
+  # Uncomment and update the target below to scrape a live Render or Railway deployment over HTTPS:
+  # - job_name: interprep-vault-prod
+  #   scheme: https
+  #   metrics_path: /metrics
+  #   static_configs:
+  #     - targets: ["your-app.onrender.com"]

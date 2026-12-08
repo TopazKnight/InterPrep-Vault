@@ -1,0 +1,1230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>InterPrep Vault</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,500;6..72,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <style>
+    :root {
+      --bg: #F6F7F5;
+      --surface: #FFFFFF;
+      --ink: #16202A;
+      --muted: #586573;
+      --accent: #1B5E4B;
+      --accent-hover: #144839;
+      --accent-soft: #E9F2EE;
+      --danger: #B42318;
+      --danger-soft: #FEF3F2;
+      --border: #DCE2E6;
+      --focus-ring: #1B5E4B;
+      --font-display: "Newsreader", Georgia, "Times New Roman", serif;
+      --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      font-size: 15px;
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a, button, input, select, textarea {
+      font: inherit;
+      color: inherit;
+    }
+
+    button:focus-visible,
+    input:focus-visible,
+    select:focus-visible,
+    textarea:focus-visible {
+      outline: 2px solid var(--focus-ring);
+      outline-offset: 2px;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .topbar {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .topbar-inner {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 14px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: baseline;
+      gap: 12px;
+    }
+
+    .brand-title {
+      margin: 0;
+      font-family: var(--font-display);
+      font-size: 1.5rem;
+      font-weight: 600;
+      letter-spacing: -0.015em;
+      color: var(--ink);
+    }
+
+    .brand-subtitle {
+      color: var(--muted);
+      font-size: 0.875rem;
+    }
+
+    .user-controls {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .user-email {
+      font-size: 0.875rem;
+      color: var(--muted);
+    }
+
+    .container {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 28px 24px 48px;
+    }
+
+    .status-banner {
+      margin-bottom: 20px;
+      padding: 11px 14px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      font-size: 0.9rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .status-banner.info {
+      background: var(--accent-soft);
+      border-color: #B9D8CC;
+      color: #134436;
+    }
+
+    .status-banner.error {
+      background: var(--danger-soft);
+      border-color: #FECDCA;
+      color: var(--danger);
+    }
+
+    .status-dismiss {
+      background: transparent;
+      border: none;
+      cursor: pointer;
+      padding: 2px 6px;
+      font-size: 0.85rem;
+      color: inherit;
+      opacity: 0.8;
+    }
+
+    .status-dismiss:hover {
+      opacity: 1;
+    }
+
+    /* Auth layout */
+    .auth-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+      gap: 40px;
+      align-items: start;
+      padding-top: 28px;
+    }
+
+    .auth-intro h2 {
+      margin: 0 0 14px;
+      font-family: var(--font-display);
+      font-size: clamp(2rem, 3.2vw, 2.75rem);
+      font-weight: 500;
+      line-height: 1.15;
+      letter-spacing: -0.02em;
+      max-width: 18ch;
+    }
+
+    .auth-intro p {
+      margin: 0 0 20px;
+      color: var(--muted);
+      max-width: 56ch;
+    }
+
+    .auth-highlights {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      border-top: 1px solid var(--border);
+    }
+
+    .auth-highlights li {
+      padding: 12px 0;
+      border-bottom: 1px solid var(--border);
+      color: var(--ink);
+      font-size: 0.94rem;
+    }
+
+    .auth-highlights strong {
+      font-weight: 600;
+      display: block;
+      margin-bottom: 2px;
+    }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 22px;
+    }
+
+    .tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      padding: 4px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      margin-bottom: 20px;
+    }
+
+    .tab-btn {
+      border: none;
+      background: transparent;
+      padding: 8px 12px;
+      border-radius: 6px;
+      font-weight: 500;
+      color: var(--muted);
+      cursor: pointer;
+    }
+
+    .tab-btn[aria-selected="true"] {
+      background: var(--surface);
+      color: var(--ink);
+      box-shadow: 0 1px 2px rgba(22, 32, 42, 0.06);
+    }
+
+    .field {
+      margin-bottom: 14px;
+    }
+
+    .field label {
+      display: block;
+      margin-bottom: 6px;
+      font-size: 0.875rem;
+      font-weight: 500;
+      color: var(--ink);
+    }
+
+    .input,
+    .select,
+    .textarea {
+      width: 100%;
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      background: var(--surface);
+      padding: 9px 11px;
+      font-size: 0.94rem;
+      color: var(--ink);
+    }
+
+    .textarea {
+      resize: vertical;
+      min-height: 112px;
+      line-height: 1.5;
+    }
+
+    .field-hint {
+      margin: 5px 0 0;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      border-radius: 7px;
+      border: 1px solid transparent;
+      padding: 9px 15px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      background: var(--surface);
+      border-color: var(--border);
+      color: var(--ink);
+    }
+
+    .btn:hover:not(:disabled) {
+      background: var(--bg);
+    }
+
+    .btn:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #FFFFFF;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--accent-hover);
+      border-color: var(--accent-hover);
+    }
+
+    .btn-danger {
+      color: var(--danger);
+      border-color: #F3C5C1;
+      background: var(--surface);
+    }
+
+    .btn-danger:hover:not(:disabled) {
+      background: var(--danger-soft);
+    }
+
+    .btn-sm {
+      padding: 6px 10px;
+      font-size: 0.82rem;
+      font-weight: 500;
+    }
+
+    .btn-full {
+      width: 100%;
+    }
+
+    /* Authenticated workspace */
+    .workspace-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+      gap: 24px;
+      align-items: start;
+    }
+
+    .pane-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .pane-title {
+      margin: 0;
+      font-family: var(--font-display);
+      font-size: 1.5rem;
+      font-weight: 600;
+      line-height: 1.2;
+    }
+
+    .pane-subtitle {
+      margin: 3px 0 0;
+      font-size: 0.875rem;
+      color: var(--muted);
+    }
+
+    .filter-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 16px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .filter-btn {
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--muted);
+      border-radius: 6px;
+      padding: 5px 10px;
+      font-size: 0.84rem;
+      font-weight: 500;
+      cursor: pointer;
+    }
+
+    .filter-btn.active {
+      background: var(--accent-soft);
+      border-color: #B9D8CC;
+      color: var(--accent);
+    }
+
+    .note-editor {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 16px;
+      margin-bottom: 18px;
+    }
+
+    .editor-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 180px;
+      gap: 12px;
+    }
+
+    .form-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-top: 6px;
+    }
+
+    .notes-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .note-item {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 15px 16px;
+      background: var(--surface);
+    }
+
+    .note-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 8px;
+    }
+
+    .note-title {
+      margin: 0;
+      font-size: 1.02rem;
+      font-weight: 600;
+      line-height: 1.35;
+    }
+
+    .category-badge {
+      flex-shrink: 0;
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 5px;
+      font-size: 0.78rem;
+      font-weight: 500;
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .note-content {
+      margin: 0 0 12px;
+      color: #2B3642;
+      white-space: pre-wrap;
+      max-width: 72ch;
+      font-size: 0.92rem;
+    }
+
+    .note-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-top: 10px;
+      border-top: 1px solid #EEF1F3;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    .note-actions {
+      display: flex;
+      gap: 8px;
+    }
+
+    .empty-state {
+      border: 1px dashed var(--border);
+      border-radius: 8px;
+      padding: 24px 18px;
+      text-align: left;
+      color: var(--muted);
+      background: var(--bg);
+    }
+
+    .empty-state p {
+      margin: 0 0 12px;
+      max-width: 52ch;
+    }
+
+    /* AI Coach output */
+    .coach-results {
+      margin-top: 20px;
+      padding-top: 18px;
+      border-top: 1px solid var(--border);
+    }
+
+    .section-heading {
+      margin: 0 0 10px;
+      font-size: 0.92rem;
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    .answer-box {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 16px 18px;
+      margin-bottom: 18px;
+      max-width: 74ch;
+    }
+
+    .answer-box p {
+      margin: 0 0 10px;
+    }
+
+    .answer-box p:last-child {
+      margin-bottom: 0;
+    }
+
+    .sources-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .source-card {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px 14px;
+      background: var(--surface);
+    }
+
+    .source-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 6px;
+    }
+
+    .source-meta {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .similarity-score {
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--accent);
+    }
+
+    .source-excerpt {
+      margin: 0;
+      font-size: 0.88rem;
+      color: var(--muted);
+      white-space: pre-wrap;
+    }
+
+    @media (max-width: 960px) {
+      .auth-layout,
+      .workspace-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .editor-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 600px) {
+      .topbar-inner,
+      .container {
+        padding-left: 16px;
+        padding-right: 16px;
+      }
+
+      .brand-subtitle {
+        display: none;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      * {
+        transition: none !important;
+        animation: none !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <h1 class="brand-title">InterPrep Vault</h1>
+        <span class="brand-subtitle">Private interview stories with vector retrieval</span>
+      </div>
+      <div id="user-controls" class="user-controls hidden">
+        <span id="user-email-label" class="user-email"></span>
+        <button id="logout-btn" class="btn btn-sm" type="button">Sign out</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <div id="status-banner" class="status-banner hidden" role="status" aria-live="polite">
+      <span id="status-text"></span>
+      <button id="status-dismiss" class="status-dismiss" type="button" aria-label="Dismiss message">Close</button>
+    </div>
+
+    <!-- Unauthenticated view -->
+    <section id="auth-view" class="auth-layout hidden" aria-label="Account authentication">
+      <div class="auth-intro">
+        <h2>Keep your best project stories ready for any interview prompt.</h2>
+        <p>
+          Store concrete engineering decisions, leadership moments, and incident postmortems in your
+          private vault. Every note is indexed by meaning and isolated per account with PostgreSQL
+          Row Level Security.
+        </p>
+        <ul class="auth-highlights">
+          <li>
+            <strong>Private by design</strong>
+            Each session scopes database queries to your account UUID before reading or searching notes.
+          </li>
+          <li>
+            <strong>Semantic recall</strong>
+            Paste a job description or behavioral question to surface the closest stories from your notes.
+          </li>
+          <li>
+            <strong>Grounded STAR coaching</strong>
+            Draft structured Situation, Task, Action, and Result answers built directly from your own records.
+          </li>
+        </ul>
+      </div>
+
+      <div class="panel">
+        <div class="tabs" role="tablist" aria-label="Authentication mode">
+          <button
+            id="tab-login"
+            class="tab-btn"
+            type="button"
+            role="tab"
+            aria-selected="true"
+          >
+            Sign in
+          </button>
+          <button
+            id="tab-register"
+            class="tab-btn"
+            type="button"
+            role="tab"
+            aria-selected="false"
+          >
+            Create account
+          </button>
+        </div>
+
+        <form id="auth-form" novalidate>
+          <div class="field">
+            <label for="auth-email">Email address</label>
+            <input
+              id="auth-email"
+              class="input"
+              type="email"
+              autocomplete="email"
+              required
+              placeholder="you@company.com"
+            />
+          </div>
+          <div class="field">
+            <label for="auth-password">Password</label>
+            <input
+              id="auth-password"
+              class="input"
+              type="password"
+              autocomplete="current-password"
+              minlength="8"
+              maxlength="72"
+              required
+              placeholder="At least 8 characters"
+            />
+            <p class="field-hint">Use 8 to 72 characters.</p>
+          </div>
+          <button id="auth-submit-btn" class="btn btn-primary btn-full" type="submit">
+            Sign in
+          </button>
+        </form>
+      </div>
+    </section>
+
+    <!-- Authenticated workspace -->
+    <section id="workspace-view" class="workspace-grid hidden" aria-label="Interview prep workspace">
+      <!-- Left pane: Notes vault -->
+      <section class="panel" aria-labelledby="vault-heading">
+        <div class="pane-header">
+          <div>
+            <h2 id="vault-heading" class="pane-title">Notes vault</h2>
+            <p id="notes-count-label" class="pane-subtitle">Loading your saved stories...</p>
+          </div>
+          <button id="new-note-btn" class="btn btn-primary btn-sm" type="button">New note</button>
+        </div>
+
+        <div id="filter-bar" class="filter-bar" role="group" aria-label="Filter notes by category"></div>
+
+        <form id="note-form" class="note-editor hidden">
+          <div class="editor-grid">
+            <div class="field">
+              <label for="note-title">Title</label>
+              <input
+                id="note-title"
+                class="input"
+                type="text"
+                maxlength="200"
+                required
+                placeholder="Migrated billing queue to idempotent workers"
+              />
+            </div>
+            <div class="field">
+              <label for="note-category">Category</label>
+              <select id="note-category" class="select">
+                <option value="Behavioral">Behavioral</option>
+                <option value="System Design">System Design</option>
+                <option value="Technical">Technical</option>
+                <option value="Leadership">Leadership</option>
+                <option value="Other">Other</option>
+              </select>
+            </div>
+          </div>
+          <div class="field">
+            <label for="note-content">Details and metrics</label>
+            <textarea
+              id="note-content"
+              class="textarea"
+              maxlength="10000"
+              required
+              placeholder="Describe the context, trade-offs you evaluated, actions you took, and measurable results."
+            ></textarea>
+          </div>
+          <div class="form-actions">
+            <button id="save-note-btn" class="btn btn-primary btn-sm" type="submit">Save note</button>
+            <button id="cancel-note-btn" class="btn btn-sm" type="button">Cancel</button>
+          </div>
+        </form>
+
+        <div id="notes-list" class="notes-list"></div>
+      </section>
+
+      <!-- Right pane: AI Interview Coach -->
+      <section class="panel" aria-labelledby="coach-heading">
+        <div class="pane-header">
+          <div>
+            <h2 id="coach-heading" class="pane-title">AI Interview Coach</h2>
+            <p class="pane-subtitle">
+              Retrieve your closest vault notes and draft a tailored STAR answer.
+            </p>
+          </div>
+        </div>
+
+        <form id="coach-form">
+          <div class="field">
+            <label for="coach-query">Interview question or job description</label>
+            <textarea
+              id="coach-query"
+              class="textarea"
+              minlength="3"
+              maxlength="4000"
+              required
+              placeholder="Tell me about a time you resolved a high-severity production bottleneck under tight deadlines."
+            ></textarea>
+          </div>
+          <button id="generate-btn" class="btn btn-primary" type="submit">
+            Generate STAR answer
+          </button>
+        </form>
+
+        <div id="coach-results" class="coach-results hidden">
+          <h3 class="section-heading">Tailored STAR response</h3>
+          <div id="coach-answer" class="answer-box"></div>
+
+          <h3 class="section-heading">Matched vault notes</h3>
+          <div id="coach-sources" class="sources-list"></div>
+        </div>
+      </section>
+    </section>
+  </main>
+
+  <script>
+    (function () {
+      const CATEGORIES = ["All", "Behavioral", "System Design", "Technical", "Leadership", "Other"];
+
+      const state = {
+        mode: "login",
+        user: null,
+        notes: [],
+        activeCategory: "All",
+        editingId: null,
+        editorOpen: false,
+      };
+
+      const el = {
+        statusBanner: document.getElementById("status-banner"),
+        statusText: document.getElementById("status-text"),
+        statusDismiss: document.getElementById("status-dismiss"),
+        userControls: document.getElementById("user-controls"),
+        userEmailLabel: document.getElementById("user-email-label"),
+        logoutBtn: document.getElementById("logout-btn"),
+        authView: document.getElementById("auth-view"),
+        workspaceView: document.getElementById("workspace-view"),
+        tabLogin: document.getElementById("tab-login"),
+        tabRegister: document.getElementById("tab-register"),
+        authForm: document.getElementById("auth-form"),
+        authEmail: document.getElementById("auth-email"),
+        authPassword: document.getElementById("auth-password"),
+        authSubmitBtn: document.getElementById("auth-submit-btn"),
+        notesCountLabel: document.getElementById("notes-count-label"),
+        newNoteBtn: document.getElementById("new-note-btn"),
+        filterBar: document.getElementById("filter-bar"),
+        noteForm: document.getElementById("note-form"),
+        noteTitle: document.getElementById("note-title"),
+        noteCategory: document.getElementById("note-category"),
+        noteContent: document.getElementById("note-content"),
+        saveNoteBtn: document.getElementById("save-note-btn"),
+        cancelNoteBtn: document.getElementById("cancel-note-btn"),
+        notesList: document.getElementById("notes-list"),
+        coachForm: document.getElementById("coach-form"),
+        coachQuery: document.getElementById("coach-query"),
+        generateBtn: document.getElementById("generate-btn"),
+        coachResults: document.getElementById("coach-results"),
+        coachAnswer: document.getElementById("coach-answer"),
+        coachSources: document.getElementById("coach-sources"),
+      };
+
+      function escapeHtml(text) {
+        return String(text ?? "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#39;");
+      }
+
+      function formatSafeAnswerHtml(rawText) {
+        const escaped = escapeHtml(rawText || "");
+        const withBold = escaped.replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>");
+        const blocks = withBold
+          .split(/\n{2,}/)
+          .map((block) => block.trim())
+          .filter(Boolean);
+        return blocks
+          .map((block) => "<p>" + block.replace(/\n/g, "<br />") + "</p>")
+          .join("");
+      }
+
+      function formatDate(isoString) {
+        if (!isoString) return "";
+        const date = new Date(isoString);
+        if (Number.isNaN(date.getTime())) return "";
+        return date.toLocaleDateString(undefined, {
+          year: "numeric",
+          month: "short",
+          day: "numeric",
+        });
+      }
+
+      function showStatus(message, kind) {
+        el.statusText.textContent = message;
+        el.statusBanner.className = "status-banner " + (kind || "info");
+      }
+
+      function clearStatus() {
+        el.statusText.textContent = "";
+        el.statusBanner.className = "status-banner hidden";
+      }
+
+      async function apiFetch(path, options) {
+        const opts = Object.assign(
+          {
+            credentials: "same-origin",
+            headers: {},
+          },
+          options || {}
+        );
+        if (opts.body && !opts.headers["Content-Type"]) {
+          opts.headers["Content-Type"] = "application/json";
+        }
+        const res = await fetch(path, opts);
+        const contentType = res.headers.get("content-type") || "";
+        const data = contentType.includes("application/json") ? await res.json() : null;
+        if (!res.ok) {
+          let message = "Request failed (" + res.status + ")";
+          if (data && typeof data.detail === "string") {
+            message = data.detail;
+          } else if (data && Array.isArray(data.detail) && data.detail[0]?.msg) {
+            message = data.detail[0].msg;
+          }
+          const err = new Error(message);
+          err.status = res.status;
+          throw err;
+        }
+        return data;
+      }
+
+      function setAuthMode(mode) {
+        state.mode = mode;
+        const isLogin = mode === "login";
+        el.tabLogin.setAttribute("aria-selected", String(isLogin));
+        el.tabRegister.setAttribute("aria-selected", String(!isLogin));
+        el.authSubmitBtn.textContent = isLogin ? "Sign in" : "Create account";
+        el.authPassword.setAttribute("autocomplete", isLogin ? "current-password" : "new-password");
+        clearStatus();
+      }
+
+      function renderView() {
+        const loggedIn = Boolean(state.user);
+        el.authView.classList.toggle("hidden", loggedIn);
+        el.workspaceView.classList.toggle("hidden", !loggedIn);
+        el.userControls.classList.toggle("hidden", !loggedIn);
+        el.userEmailLabel.textContent = loggedIn ? state.user.email : "";
+      }
+
+      function renderFilters() {
+        el.filterBar.innerHTML = CATEGORIES.map((cat) => {
+          const activeClass = state.activeCategory === cat ? " active" : "";
+          return (
+            '<button class="filter-btn' +
+            activeClass +
+            '" type="button" data-category="' +
+            escapeHtml(cat) +
+            '">' +
+            escapeHtml(cat) +
+            "</button>"
+          );
+        }).join("");
+      }
+
+      function openEditor(note) {
+        state.editorOpen = true;
+        state.editingId = note ? note.id : null;
+        el.noteTitle.value = note ? note.title : "";
+        el.noteCategory.value = note ? note.category : "Behavioral";
+        el.noteContent.value = note ? note.content : "";
+        el.saveNoteBtn.textContent = note ? "Update note" : "Save note";
+        el.noteForm.classList.remove("hidden");
+        el.noteTitle.focus();
+      }
+
+      function closeEditor() {
+        state.editorOpen = false;
+        state.editingId = null;
+        el.noteForm.reset();
+        el.noteForm.classList.add("hidden");
+      }
+
+      function renderNotes() {
+        const filtered =
+          state.activeCategory === "All"
+            ? state.notes
+            : state.notes.filter((n) => n.category === state.activeCategory);
+
+        const total = state.notes.length;
+        el.notesCountLabel.textContent =
+          total === 0
+            ? "No notes saved yet"
+            : filtered.length === total
+            ? total + (total === 1 ? " saved note" : " saved notes")
+            : filtered.length + " of " + total + " notes shown";
+
+        if (filtered.length === 0) {
+          const emptyMsg =
+            total === 0
+              ? "Your vault is empty. Save your first project story or technical win so the coach can retrieve it."
+              : "No notes match the selected category.";
+          el.notesList.innerHTML =
+            '<div class="empty-state"><p>' +
+            escapeHtml(emptyMsg) +
+            '</p><button class="btn btn-sm" type="button" id="empty-new-note">Add a note</button></div>';
+          const btn = document.getElementById("empty-new-note");
+          if (btn) {
+            btn.addEventListener("click", () => openEditor(null));
+          }
+          return;
+        }
+
+        el.notesList.innerHTML = filtered
+          .map((note) => {
+            const updatedLabel = formatDate(note.updated_at || note.created_at);
+            return (
+              '<article class="note-item" data-id="' +
+              escapeHtml(note.id) +
+              '">' +
+              '<div class="note-top">' +
+              '<h3 class="note-title">' +
+              escapeHtml(note.title) +
+              "</h3>" +
+              '<span class="category-badge">' +
+              escapeHtml(note.category) +
+              "</span>" +
+              "</div>" +
+              '<p class="note-content">' +
+              escapeHtml(note.content) +
+              "</p>" +
+              '<div class="note-footer">' +
+              "<span>Updated " +
+              escapeHtml(updatedLabel) +
+              "</span>" +
+              '<div class="note-actions">' +
+              '<button class="btn btn-sm" type="button" data-action="edit" data-id="' +
+              escapeHtml(note.id) +
+              '">Edit</button>' +
+              '<button class="btn btn-sm btn-danger" type="button" data-action="delete" data-id="' +
+              escapeHtml(note.id) +
+              '">Delete</button>' +
+              "</div>" +
+              "</div>" +
+              "</article>"
+            );
+          })
+          .join("");
+      }
+
+      async function loadNotes() {
+        const notes = await apiFetch("/notes");
+        state.notes = Array.isArray(notes) ? notes : [];
+        renderFilters();
+        renderNotes();
+      }
+
+      function renderCoachResults(result) {
+        el.coachAnswer.innerHTML = formatSafeAnswerHtml(result.answer);
+        const sources = Array.isArray(result.sources) ? result.sources : [];
+        if (sources.length === 0) {
+          el.coachSources.innerHTML =
+            '<div class="empty-state"><p>No matching vault notes were retrieved for this prompt.</p></div>';
+        } else {
+          el.coachSources.innerHTML = sources
+            .map((src) => {
+              const pct = Math.max(0, Math.min(100, Math.round(Number(src.similarity || 0) * 100)));
+              const rawContent = String(src.content || "");
+              const excerpt =
+                rawContent.length > 260 ? rawContent.slice(0, 260).trimEnd() + "..." : rawContent;
+              return (
+                '<article class="source-card">' +
+                '<div class="source-header">' +
+                '<div class="source-meta">' +
+                "<strong>" +
+                escapeHtml(src.title) +
+                "</strong>" +
+                '<span class="category-badge">' +
+                escapeHtml(src.category) +
+                "</span>" +
+                "</div>" +
+                '<span class="similarity-score">' +
+                pct +
+                "% match</span>" +
+                "</div>" +
+                '<p class="source-excerpt">' +
+                escapeHtml(excerpt) +
+                "</p>" +
+                "</article>"
+              );
+            })
+            .join("");
+        }
+        el.coachResults.classList.remove("hidden");
+      }
+
+      async function bootstrap() {
+        try {
+          const user = await apiFetch("/auth/me");
+          state.user = user;
+          renderView();
+          await loadNotes();
+        } catch (err) {
+          state.user = null;
+          renderView();
+        }
+      }
+
+      el.statusDismiss.addEventListener("click", clearStatus);
+      el.tabLogin.addEventListener("click", () => setAuthMode("login"));
+      el.tabRegister.addEventListener("click", () => setAuthMode("register"));
+
+      el.authForm.addEventListener("submit", async (event) => {
+        event.preventDefault();
+        clearStatus();
+        const email = el.authEmail.value.trim();
+        const password = el.authPassword.value;
+        if (!email || password.length < 8) {
+          showStatus("Enter a valid email and a password of at least 8 characters.", "error");
+          return;
+        }
+        el.authSubmitBtn.disabled = true;
+        try {
+          const endpoint = state.mode === "login" ? "/auth/login" : "/auth/register";
+          const data = await apiFetch(endpoint, {
+            method: "POST",
+            body: JSON.stringify({ email, password }),
+          });
+          state.user = data.user;
+          el.authForm.reset();
+          renderView();
+          await loadNotes();
+          showStatus(
+            state.mode === "login" ? "Signed in to your vault." : "Account created and ready.",
+            "info"
+          );
+        } catch (err) {
+          showStatus(err.message || "Authentication failed.", "error");
+        } finally {
+          el.authSubmitBtn.disabled = false;
+        }
+      });
+
+      el.logoutBtn.addEventListener("click", async () => {
+        el.logoutBtn.disabled = true;
+        try {
+          await apiFetch("/auth/logout", { method: "POST" });
+        } catch (err) {
+          if (err.status !== 401) {
+            showStatus(err.message || "Could not sign out. Try again.", "error");
+            el.logoutBtn.disabled = false;
+            return;
+          }
+        }
+        state.user = null;
+        state.notes = [];
+        closeEditor();
+        el.coachResults.classList.add("hidden");
+        el.coachForm.reset();
+        renderView();
+        clearStatus();
+        el.logoutBtn.disabled = false;
+      });
+
+      el.newNoteBtn.addEventListener("click", () => openEditor(null));
+      el.cancelNoteBtn.addEventListener("click", closeEditor);
+
+      el.filterBar.addEventListener("click", (event) => {
+        const btn = event.target.closest("button[data-category]");
+        if (!btn) return;
+        state.activeCategory = btn.getAttribute("data-category") || "All";
+        renderFilters();
+        renderNotes();
+      });
+
+      el.noteForm.addEventListener("submit", async (event) => {
+        event.preventDefault();
+        clearStatus();
+        const payload = {
+          title: el.noteTitle.value.trim(),
+          category: el.noteCategory.value,
+          content: el.noteContent.value.trim(),
+        };
+        if (!payload.title || !payload.content) {
+          showStatus("Enter both a note title and content before saving.", "error");
+          return;
+        }
+        el.saveNoteBtn.disabled = true;
+        try {
+          if (state.editingId) {
+            await apiFetch("/notes/" + encodeURIComponent(state.editingId), {
+              method: "PUT",
+              body: JSON.stringify(payload),
+            });
+            showStatus("Note updated and re-indexed.", "info");
+          } else {
+            await apiFetch("/notes", {
+              method: "POST",
+              body: JSON.stringify(payload),
+            });
+            showStatus("Note saved and indexed.", "info");
+          }
+          closeEditor();
+          await loadNotes();
+        } catch (err) {
+          showStatus(err.message || "Could not save note.", "error");
+        } finally {
+          el.saveNoteBtn.disabled = false;
+        }
+      });
+
+      el.notesList.addEventListener("click", async (event) => {
+        const btn = event.target.closest("button[data-action]");
+        if (!btn) return;
+        const action = btn.getAttribute("data-action");
+        const id = btn.getAttribute("data-id");
+        const note = state.notes.find((item) => item.id === id);
+        if (!id || !note) return;
+
+        if (action === "edit") {
+          openEditor(note);
+          return;
+        }
+
+        if (action === "delete") {
+          btn.disabled = true;
+          clearStatus();
+          try {
+            await apiFetch("/notes/" + encodeURIComponent(id), { method: "DELETE" });
+            if (state.editingId === id) {
+              closeEditor();
+            }
+            await loadNotes();
+            showStatus("Note deleted.", "info");
+          } catch (err) {
+            showStatus(err.message || "Could not delete note.", "error");
+            btn.disabled = false;
+          }
+        }
+      });
+
+      el.coachForm.addEventListener("submit", async (event) => {
+        event.preventDefault();
+        clearStatus();
+        const query = el.coachQuery.value.trim();
+        if (query.length < 3) {
+          showStatus("Enter an interview question or job description (at least 3 characters).", "error");
+          return;
+        }
+        el.generateBtn.disabled = true;
+        el.generateBtn.textContent = "Generating answer...";
+        try {
+          const result = await apiFetch("/prep-answer", {
+            method: "POST",
+            body: JSON.stringify({ query, top_k: 3 }),
+          });
+          renderCoachResults(result);
+        } catch (err) {
+          showStatus(err.message || "Failed to generate STAR answer.", "error");
+        } finally {
+          el.generateBtn.disabled = false;
+          el.generateBtn.textContent = "Generate STAR answer";
+        }
+      });
+
+      bootstrap();
+    })();
+  </script>
+</body>
+</html>
