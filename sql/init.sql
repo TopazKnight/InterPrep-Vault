@@ -1,10 +1,3 @@
--- InterPrep Vault — Neon PostgreSQL Schema, pgvector, and Row Level Security
---
--- IMPORTANT BEFORE RUNNING IN NEON:
--- 1. Replace 'CHANGE_ME_STRONG_PASSWORD' below with a strong password before executing.
--- 2. Configure your application's DATABASE_URL to connect as `app_user` (NOBYPASSRLS),
---    NOT `neondb_owner`, so PostgreSQL Row Level Security is strictly enforced.
-
 CREATE EXTENSION IF NOT EXISTS vector;
 
 CREATE TABLE IF NOT EXISTS users (
@@ -28,11 +21,9 @@ CREATE TABLE IF NOT EXISTS prep_notes (
 CREATE INDEX IF NOT EXISTS idx_prep_notes_user_id
     ON prep_notes (user_id);
 
--- HNSW supports empty tables and fast cosine distance (<=>) lookups.
 CREATE INDEX IF NOT EXISTS idx_prep_notes_embedding_hnsw
     ON prep_notes USING hnsw (embedding vector_cosine_ops);
 
--- Restricted application role that cannot bypass Row Level Security.
 DO $$
 BEGIN
     IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'app_user') THEN
@@ -58,7 +49,6 @@ GRANT USAGE ON SCHEMA public TO app_user;
 REVOKE ALL ON TABLE users, prep_notes FROM app_user;
 GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE users, prep_notes TO app_user;
 
--- Enforce tenant isolation on prep_notes at the database layer.
 ALTER TABLE prep_notes ENABLE ROW LEVEL SECURITY;
 ALTER TABLE prep_notes FORCE ROW LEVEL SECURITY;
 

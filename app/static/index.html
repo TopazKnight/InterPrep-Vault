@@ -92,7 +92,6 @@
       display: none !important;
     }
 
-    /* Top bar */
     .topbar {
       height: 48px;
       flex-shrink: 0;
@@ -161,7 +160,6 @@
       color: var(--ink-muted);
     }
 
-    /* App shell */
     .app-shell {
       flex: 1;
       min-height: 0;
@@ -169,7 +167,6 @@
       flex-direction: column;
     }
 
-    /* Floating auto-dismiss toast */
     .status-banner {
       position: fixed;
       right: 20px;
@@ -218,7 +215,6 @@
       border-color: var(--border-hairline);
     }
 
-    /* Shared form controls & buttons */
     .field {
       margin-bottom: 14px;
     }
@@ -336,7 +332,6 @@
       width: 100%;
     }
 
-    /* Authentication view */
     .auth-layout {
       flex: 1;
       min-height: 0;
@@ -444,7 +439,6 @@
       box-shadow: none;
     }
 
-    /* Full-height split-pane workspace */
     .workspace-grid {
       flex: 1;
       min-height: 0;
@@ -452,7 +446,6 @@
       grid-template-columns: 360px minmax(0, 1fr);
     }
 
-    /* Left 360px Notes Vault sidebar */
     .vault-pane {
       display: flex;
       flex-direction: column;
@@ -647,7 +640,6 @@
       margin-bottom: 0;
     }
 
-    /* Right AI Interview Coach studio */
     .coach-studio {
       min-height: 0;
       overflow-y: auto;
@@ -979,7 +971,6 @@
       <button id="status-dismiss" class="status-dismiss" type="button" aria-label="Dismiss message">Close</button>
     </div>
 
-    <!-- Unauthenticated view -->
     <section id="auth-view" class="auth-layout hidden" aria-label="Account authentication">
       <div class="auth-grid">
         <div class="auth-intro">
@@ -1061,9 +1052,7 @@
       </div>
     </section>
 
-    <!-- Authenticated split-pane workspace -->
     <section id="workspace-view" class="workspace-grid hidden" aria-label="Interview prep workspace">
-      <!-- Left rail: 360px Notes Vault -->
       <aside class="vault-pane" aria-labelledby="vault-heading">
         <div class="vault-header">
           <div>
@@ -1120,7 +1109,6 @@
         </div>
       </aside>
 
-      <!-- Right pane: AI Interview Coach studio -->
       <section class="coach-studio" aria-labelledby="coach-heading">
         <div class="studio-inner">
           <div class="studio-header">
