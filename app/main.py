@@ -180,6 +180,7 @@ async def health() -> dict[str, str]:
     try:
         ok = await check_db_health()
     except Exception as exc:
+        logger.warning("Health check DB error: %s", exc)
         raise HTTPException(
             status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
             detail="Database unavailable",
@@ -333,22 +334,29 @@ async def create_note(
         _raise_ai_http_error(exc)
 
     vector_literal = format_vector(vector)
-    async with rls_cursor(current_user["id"]) as cur:
-        await cur.execute(
-            """
-            INSERT INTO prep_notes (user_id, title, category, content, embedding)
-            VALUES (%s, %s, %s, %s, %s::vector)
-            RETURNING id, user_id, title, category, content, created_at, updated_at;
-            """,
-            (
-                str(current_user["id"]),
-                payload.title,
-                payload.category,
-                payload.content,
-                vector_literal,
-            ),
-        )
-        row = await cur.fetchone()
+    try:
+        async with rls_cursor(current_user["id"]) as cur:
+            await cur.execute(
+                """
+                INSERT INTO prep_notes (user_id, title, category, content, embedding)
+                VALUES (%s, %s, %s, %s, %s::vector)
+                RETURNING id, user_id, title, category, content, created_at, updated_at;
+                """,
+                (
+                    str(current_user["id"]),
+                    payload.title,
+                    payload.category,
+                    payload.content,
+                    vector_literal,
+                ),
+            )
+            row = await cur.fetchone()
+    except pg_errors.ForeignKeyViolation as exc:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Authentication required",
+            headers={"WWW-Authenticate": "Bearer"},
+        ) from exc
     return NoteOut(**row)
 
 

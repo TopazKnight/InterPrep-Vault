@@ -14,6 +14,8 @@ JWT_ALGORITHM = "HS256"
 COOKIE_NAME = "access_token"
 MIN_PASSWORD_BYTES = 8
 MAX_PASSWORD_BYTES = 72
+MIN_JWT_SECRET_BYTES = 32
+PLACEHOLDER_JWT_SECRET = "replace-with-at-least-32-random-bytes-hex"
 
 
 def get_jwt_secret() -> str:
@@ -21,6 +23,12 @@ def get_jwt_secret() -> str:
     secret = os.getenv("JWT_SECRET", "").strip()
     if not secret:
         raise RuntimeError("JWT_SECRET environment variable is required")
+    if secret == PLACEHOLDER_JWT_SECRET:
+        raise RuntimeError("JWT_SECRET must be changed from the .env.example placeholder")
+    if len(secret.encode("utf-8")) < MIN_JWT_SECRET_BYTES:
+        raise RuntimeError(
+            f"JWT_SECRET must be at least {MIN_JWT_SECRET_BYTES} UTF-8 bytes"
+        )
     return secret
 
 

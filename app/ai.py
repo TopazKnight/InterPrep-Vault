@@ -35,7 +35,7 @@ def _get_embedding_model() -> str:
 
 
 def _get_chat_model() -> str:
-    return os.getenv("GEMINI_CHAT_MODEL", "gemini-2.5-flash").strip() or "gemini-2.5-flash"
+    return os.getenv("GEMINI_CHAT_MODEL", "gemini-3.5-flash-lite").strip() or "gemini-3.5-flash-lite"
 
 
 def _get_client() -> genai.Client:

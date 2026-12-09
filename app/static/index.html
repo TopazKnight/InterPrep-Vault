@@ -1059,10 +1059,18 @@
           const user = await apiFetch("/auth/me");
           state.user = user;
           renderView();
-          await loadNotes();
         } catch (err) {
           state.user = null;
           renderView();
+          if (err.status !== 401) {
+            showStatus(err.message || "Could not verify session.", "error");
+          }
+          return;
+        }
+        try {
+          await loadNotes();
+        } catch (err) {
+          showStatus(err.message || "Could not load notes.", "error");
         }
       }
 
@@ -1114,7 +1122,11 @@
         }
         state.user = null;
         state.notes = [];
+        state.activeCategory = "All";
         closeEditor();
+        el.notesList.innerHTML = "";
+        el.coachAnswer.innerHTML = "";
+        el.coachSources.innerHTML = "";
         el.coachResults.classList.add("hidden");
         el.coachForm.reset();
         renderView();

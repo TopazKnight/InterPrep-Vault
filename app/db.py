@@ -56,7 +56,24 @@ async def init_db_pool() -> None:
             "connect_timeout": 10,
         },
     )
-    await pool.open()
+    await pool.open(wait=True)
+    try:
+        async with pool.connection() as conn:
+            async with conn.transaction():
+                async with conn.cursor() as cur:
+                    await cur.execute(
+                        "SELECT rolsuper, rolbypassrls "
+                        "FROM pg_roles WHERE rolname = current_user;"
+                    )
+                    role = await cur.fetchone()
+        if not role or role["rolsuper"] or role["rolbypassrls"]:
+            raise RuntimeError(
+                "DATABASE_URL role can bypass Row Level Security; "
+                "connect as a restricted NOBYPASSRLS role (e.g. app_user)"
+            )
+    except Exception:
+        await pool.close()
+        raise
     _pool = pool
 
 
