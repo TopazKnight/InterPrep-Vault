@@ -2,6 +2,9 @@
 
 Private interview preparation vault built with **FastAPI**, **Neon PostgreSQL** (`pgvector` + Row Level Security), **Google Gemini** (`text-embedding-004` + `gemini-3.5-flash-lite`), **Docker**, and **Prometheus / Grafana**.
 
+# Website Link
+https://interprep-vault-d10bd.containers.snapdeploy.app
+
 ## Project Layout
 
 ```
